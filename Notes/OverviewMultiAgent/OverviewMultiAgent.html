@@ -1,0 +1,451 @@
+<!doctype html>
+<!-- Built by tools/build_notes.py from OverviewMultiAgent.md. Edit the .md file, then rebuild. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-agent at a glance</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+  :root {
+    --ground: #f4f2f9; --panel: #ffffff; --soft: #f5f3fa; --row-hover: #faf9fd;
+    --ink: #1d1a2b; --muted: #635d78;
+    --rule: #e7e3f0; --rule-strong: #d4cee3; --mono-bg: #f1eef7;
+    --accent: #6d28d9; --accent-dark: #5b21b6; --accent-soft: #f1eafe; --accent-ring: rgb(109 40 217 / 0.18);
+    --warn: #6d5000; --warn-soft: #fff5d9; --hit: #fff5d9; --hit-rule: #d9a400;
+    --badge-bg: #eeebf4; --badge-ink: #4d4763;
+    --radius-box: 10px; --radius-card: 16px;
+    --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 20px rgb(16 24 40 / 0.05);
+    --c1: #6d28d9; --c2: #0e7676; --c3: #b4432a; --c4: #1f5fa9; --c5: #9b2c6f; --c6: #7a6200;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.25rem 0 0; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow a.home { color: inherit; text-decoration: none; }
+  .eyebrow a.home { color: var(--accent); }
+  .eyebrow a.home:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.86em; }
+  pre code { font-size: 1em; }
+  pre { line-height: 1.5; }
+  .hl { background: transparent; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.8rem; }
+  main { max-width: 54rem; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { color: var(--accent-dark); }
+  .related { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: baseline; }
+  .related a, .related .here { color: var(--badge-ink); text-decoration: none; border: 1px solid transparent; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--badge-bg); font-weight: 600; }
+  .related a:hover { border-color: var(--rule-strong); }
+  .related .here { background: var(--accent-soft); color: var(--accent-dark); }
+
+  section { margin-top: 2rem; }
+  h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 0.6rem; }
+  h3 { font-size: 16px; font-weight: 650; margin: 1.5rem 0 0.4rem; }
+  p, ul, ol { max-width: 72ch; margin: 0.6rem 0; }
+  li { margin: 0.25rem 0; }
+  :not(pre) > code { background: var(--mono-bg); padding: 0.08em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius-box); padding: 0.7rem 0.9rem; overflow-x: auto; line-height: 1.45; }
+
+  /* A table is a white card with a quiet heading row, as in the workbench. */
+  .wrap { overflow-x: auto; margin: 0.9rem 0; border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--muted); background: var(--soft); padding: 8px 14px; }
+  td { vertical-align: top; padding: 9px 14px; border-top: 1px solid var(--rule); }
+  tr:hover > td { background: var(--row-hover); }
+
+  /* An overview page: concept, one line, week. */
+  .overview > p { color: var(--muted); }
+  td strong { color: var(--accent-dark); font-weight: 650; }
+  .overview td:first-child { font-weight: 600; width: 24%; }
+  .overview td:last-child, .overview th:last-child { white-space: nowrap; width: 4.5rem; }
+
+  /* The sections that every note has. */
+  #in-one-line p { font-size: 1.15rem; line-height: 1.45; }
+  #what-i-got-wrong th { background: var(--warn-soft); color: var(--warn); }
+  #what-i-got-wrong td:first-child { color: var(--muted); width: 42%; }
+  #source { color: var(--muted); font-size: 0.9rem; }
+  details { margin: 0.4rem 0 0.9rem; padding: 0.1rem 0 0.1rem 0.8rem; border-left: 3px solid var(--accent); }
+  summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; }
+  details p { margin: 0.4rem 0; }
+  blockquote { margin: 0.8rem 0; padding: 0.1rem 0 0.1rem 0.9rem; border-left: 3px solid var(--rule-strong); color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="overview">
+  <div class="eyebrow"><a class="home" href="../index.html">← IITM Notes</a> · Course overview · 2026-12-30</div>
+  <h1>Multi-agent at a glance</h1>
+<p>One line for each concept from Weeks 19 to 22. A linked name has a full note.</p>
+<section id="the-reality-check">
+<h2>The reality check</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Most systems do not need multi-agent</td>
+  <td>&quot;One agent with better tools&quot; wins more often than not. Multi-agent is a deliberate choice, not a default.</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>Six anti-patterns</td>
+  <td>Sequential workflows, single-source RAG, cost-sensitive use, latency-critical UX, strong consistency, and building it to look impressive.</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>The multiplier</td>
+  <td>The same 5 tasks took 15 LLM calls with one agent and 36 with a supervisor and 2 workers: 2.4 times the calls. Complexity grows too.</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>One agent with better tools</td>
+  <td>For any multi-agent design, ask first: could a single agent with the right tools do this? Three agents became one agent with 4 tools, with the same output and 58% fewer calls.</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>When multi-agent is justified</td>
+  <td>Genuinely independent parallel streams, different models per role, or organisational reasons (each team owns one agent).</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>Three tiers</td>
+  <td><strong>Tier 1</strong>, sequential and bounded: one agent with better tools. Most capstones.<br><strong>Tier 2</strong>, independent parallel streams: one agent that fans out.<br><strong>Tier 3</strong>, autonomous, persistent, role-specialised: multi-agent. Rare.</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>The M4 choice</td>
+  <td>Build a small multi-agent system, or deepen the single agent. Both pass, if the choice is justified with measured numbers.</td>
+  <td>19</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="architectures">
+<h2>Architectures</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>The single-agent ceiling</td>
+  <td>The signal for multi-agent: the prompt grows so long the model forgets its own rules, and with more tools it starts picking the wrong ones.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>The real cost</td>
+  <td>Anthropic's production number is 3 to 10 times the tokens of a single agent for an equivalent task. Assume multi-agent is expensive.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>When it wins</td>
+  <td>The context exceeds one window, the task splits into independent parallel threads, or the task is valuable enough to justify the token bill.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Five building blocks</td>
+  <td>Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer. Every architecture is made of these.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Supervisor-worker</td>
+  <td>A central agent receives every request, routes it to a worker and aggregates. Routing is its only job. The production default, and easy to trace.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Swarm</td>
+  <td>Peers hand off to each other directly, with no supervisor. Fewer hops, harder to trace. Move to it only when data shows latency is the bottleneck.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>The other architectures</td>
+  <td><strong>Hierarchical:</strong> supervisors of supervisors.<br><strong>Planner-executor teams:</strong> one plan, parallel executors.<br><strong>Sequential pipeline:</strong> a fixed order, often just a workflow.<br><strong>Debate:</strong> agents argue to a verdict, rarely production.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Roles are contracts</td>
+  <td>For each agent define what it owns, what it does not do, and how it hands off. One job per agent, with a short prompt and few tools.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Role bleed and coverage gap</td>
+  <td><strong>Role bleed:</strong> two agents do the same work.<br><strong>Coverage gap:</strong> a needed step is nobody's job, so it silently does not happen.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Tool partitioning</td>
+  <td>One tool belongs to one agent. An agent that needs another's work delegates; it does not share the tool.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Subgraph</td>
+  <td>A graph used as a node. Each worker is its own small <code>StateGraph</code>, so it can be tested alone. <code>draw_mermaid(xray=True)</code> draws the full hierarchy.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>Frameworks</td>
+  <td><strong>LangGraph:</strong> explicit graph and state, the production default.<br><strong>CrewAI:</strong> role-based, fast to prototype, less control.<br><strong>AutoGen:</strong> conversational and debate.</td>
+  <td>20</td>
+</tr>
+<tr>
+  <td>The cost check</td>
+  <td>The build will show cost and latency going up. If quality did not improve, revert.</td>
+  <td>20</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="coordination">
+<h2>Coordination</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Why it matters</td>
+  <td>About 79% of multi-agent failures come from design and coordination, not the model (the MAST study). A bigger model will not fix them.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Three topologies</td>
+  <td>Centralized (supervisor-worker), decentralized (swarm), hierarchical (teams of teams).</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Shared state and message passing</td>
+  <td><strong>Shared state:</strong> all agents read and write one state object. Simple, and safe when execution is sequential.<br><strong>Message passing:</strong> explicit messages, for when parallelism is real or agents run on different machines.<br>Shared state by default.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>The protocol stack</td>
+  <td><strong>MCP:</strong> tool access.<br><strong>A2A:</strong> agent-to-agent task delegation, with Agent Cards for discovery.<br><strong>ACP:</strong> messaging and negotiation.<br><strong>ANP:</strong> open-internet discovery.<br>Most production picks MCP + A2A. Inside one LangGraph app, shared state is enough.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Delegation</td>
+  <td>How the supervisor assigns work: static rules, LLM routing, capability-based, semantic, or load-based.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Aggregation</td>
+  <td>How the supervisor combines outputs: concatenate, synthesize with an LLM, vote, rank and select, or reduce.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Namespace per worker</td>
+  <td>Two workers writing one key means the last write wins, with no error. Give each worker its own key, or use a reducer.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Explicit conflict resolution</td>
+  <td>When workers disagree, the rule must be decided: last write, priority, vote, or the supervisor arbitrates. It goes in the ADR.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Three coordination failures</td>
+  <td><strong>Deadlock</strong> (A waits for B, B waits for A): timeout, then abort.<br><strong>Cascade</strong> (B trusts A's bad output): validate each worker's output before passing it on.<br><strong>Circular delegation</strong> (supervisor, worker, supervisor again): a max-depth guard.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>MAST</td>
+  <td>A taxonomy of 14 failure modes in 3 categories: specification and design (about 42%), inter-agent misalignment (about 33%), task verification (about 21%).</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Five primitives</td>
+  <td><strong>Lock:</strong> one writer at a time.<br><strong>Lease:</strong> a lock that expires.<br><strong>Consensus:</strong> vote, arbitrate or retry.<br><strong>Resource arbitration:</strong> FIFO, priority or round-robin.<br><strong>Saga:</strong> undo the completed steps in reverse when a later step fails.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Do not over-engineer</td>
+  <td>Sequential graphs need zero locks. Most capstones need 0 to 2 primitives.</td>
+  <td>21</td>
+</tr>
+<tr>
+  <td>Inject, observe, fix, verify</td>
+  <td>Break the system on purpose, watch it fail, apply the defence, and re-run to see it blocked.</td>
+  <td>21</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="debugging">
+<h2>Debugging</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Why it is hard</td>
+  <td>Multi-agent bugs are non-deterministic and span agents. The bug looks like worker B but started in worker A.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Trace</td>
+  <td>One <code>trace_id</code> links the whole chain, from the question to the final answer. Each LLM call and tool call is a child span. Read it top-down to find the stage where the failure started.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>JSON-lines trace</td>
+  <td>One structured record per step, so it can be filtered by agent, tool or error.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>OpenTelemetry GenAI conventions</td>
+  <td>The standard <code>gen_ai.*</code> attribute names. Emit to this shape, not to one vendor's. Put prompts and responses in span events, not attributes.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td><code>temperature=0</code> is not deterministic</td>
+  <td>The same input can still fail only sometimes. That is why replay is needed.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Record and replay</td>
+  <td>Record the LLM's decisions to a cassette (JSONL). Replay runs the same code with the model off: deterministic, free, in milliseconds.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Record decisions only</td>
+  <td>Record the LLM's decisions and let the tools run for real. A cassette that also freezes tool outputs replays a success even after the tool is broken.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Regression test by structure</td>
+  <td>Do not compare exact tokens. Check that the new code calls the same tools in the same order as the golden trace.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Cost-explosion diagnosis</td>
+  <td>Group cost by (agent, tool) on the trace. The outliers point at bugs: too many plan steps, retry loops, circular delegation.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Load testing</td>
+  <td>Locust runs N concurrent users with varied questions. Report p50, p95 and p99 latency, error rate, tokens and throughput.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>What load tests catch</td>
+  <td>Provider rate limits (429) come first. Then connection-pool exhaustion. Saturation is not linear: 40 users fine, 45 catastrophic.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Five failure categories, again</td>
+  <td>The Week 14 framework holds at multi-agent scale. Keep a map of every defence, its category and where it is tested.</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>Debugging workflow</td>
+  <td>Reproduce (record and replay), trace, isolate (which agent and tool), fix, verify (replay the golden trace).</td>
+  <td>22</td>
+</tr>
+<tr>
+  <td>M4 and DR #4</td>
+  <td>Five items: the artifact, a load test, taxonomy review #2, ADR v4 and a one-pager. A justified single agent is a full pass.</td>
+  <td>22</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="source">
+<h2>Source</h2>
+<p>Slide decks for Weeks 19 to 22, in the <code>Slides</code> folder.</p>
+</section>
+
+  <footer>Built from <code>OverviewMultiAgent.md</code>. Edit that file, then run <code>tools/build_notes.py</code>.</footer>
+</main>
+</body>
+</html>

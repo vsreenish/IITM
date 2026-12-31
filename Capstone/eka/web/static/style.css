@@ -1,0 +1,1123 @@
+/* style.css — how the workbench looks. One file, read top to bottom:
+
+     1. Colours and sizes used everywhere
+     2. The frame: sidebar and page
+     3. The headline: page title, tiles, notices
+     4. Form controls: boxes, dropdowns, buttons
+     5. The Golden set editor
+     6. Things that fold open
+     7. The reader
+     8. The Question helper
+     9. The Run screen
+    10. The Compare screen
+    11. Tables and badges
+    12. The "?" and its card
+    13. Narrow windows
+
+   To change the look of the whole site, start with part 1: every colour,
+   corner and shadow used below is named there. */
+
+
+/* ─── 1. Colours and sizes used everywhere ──────────────────────────────── */
+
+:root {
+  /* backgrounds */
+  --page: #f4f2f9;             /* behind everything: a light grey, so white cards stand out */
+  --surface: #ffffff;          /* cards, and boxes you type in or press */
+  --soft: #f5f3fa;             /* a quiet tint: table headings, hover */
+  --row-hover: #faf9fd;        /* the table row under the pointer */
+
+  /* text and lines */
+  --text: #1d1a2b;
+  --muted: #635d78;
+  --placeholder: #a29cb5;      /* the grey hint inside an empty box */
+  --line: #e7e3f0;
+  --line-strong: #d4cee3;      /* the edge of a box you can type in or press */
+  --line-hover: #b1a9c9;       /* that edge, under the pointer */
+  --heading-font: inherit;     /* the typeface of the page title and big numbers */
+
+  /* the one accent colour */
+  --accent: #6d28d9;
+  --accent-dark: #5b21b6;
+  --accent-soft: #f1eafe;
+  --accent-ring: rgb(109 40 217 / 0.18);   /* the glow around the box you are in */
+
+  /* good, bad, take care */
+  --good-bg: #e6f4ea;
+  --good-text: #17612c;
+  --bad-bg: #fdecea;
+  --bad-text: #a4281c;
+  --warn-bg: #fff5d9;
+  --warn-text: #6d5000;
+  --badge-bg: #eeebf4;         /* a badge with no colour of its own */
+  --badge-text: #4d4763;
+
+  /* the sidebar */
+  --side-width: 264px;
+  --side-bg: #ffffff;
+  --side-text: #635d78;
+  --side-text-strong: #1d1a2b;
+  --side-line: #d4cee3;
+  --side-box: #ffffff;         /* the project dropdown */
+  --side-hover: #f5f3fa;       /* a link under the pointer */
+  --side-on: #f1eafe;          /* the link of the screen you are on */
+  --side-accent: #8b5cf6;      /* the lighter corner of the square beside the name */
+
+  /* corners and shadows */
+  --radius-box: 10px;          /* boxes you type in */
+  --radius-card: 16px;         /* cards, panels */
+  --radius-button: 999px;      /* buttons: fully round ends */
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 20px rgb(16 24 40 / 0.05);
+
+  /* the small arrow of a dropdown: on the page, and in the sidebar */
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23635d78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --side-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23635d78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: var(--side-width) 1fr;
+  min-height: 100vh;
+  /* The left column keeps the sidebar's colour from top to bottom, however long the page is. */
+  background: linear-gradient(to right, var(--side-bg) var(--side-width), var(--page) var(--side-width));
+  color: var(--text);
+  font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ─── 2. The frame: sidebar and page ────────────────────────────────────── */
+
+/* The sidebar stays in place while a long page scrolls. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  padding: 26px 18px;
+  border-right: 1px solid var(--line);
+  background: var(--side-bg);
+  color: var(--side-text);
+}
+
+.app-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 6px 28px;
+  color: var(--side-text-strong);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* The small coloured square in front of the name. */
+.app-name::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--side-accent), var(--accent));
+}
+
+.sidebar label {
+  display: block;
+  margin: 0 6px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The project dropdown, in the sidebar's colours. */
+.sidebar select {
+  border-color: var(--side-line);
+  background-color: var(--side-box);
+  background-image: var(--side-arrow);
+  color: var(--side-text-strong);
+  font-size: 14px;
+}
+
+.sidebar select:hover {
+  border-color: var(--side-text);
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 26px;
+}
+
+.nav-item {
+  padding: 8px 12px;
+  border-radius: var(--radius-box);
+  color: var(--side-text);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+}
+
+.nav-item:hover {
+  background: var(--side-hover);
+  color: var(--side-text-strong);
+}
+
+/* The screen you are on: tinted in the accent colour. */
+.nav-on,
+.nav-on:hover {
+  background: var(--side-on);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+main {
+  width: 100%;
+  max-width: 1320px;
+  padding: 40px 48px 80px;
+}
+
+
+/* ─── 3. The headline: page title, tiles, notices ───────────────────────── */
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+hr {
+  margin: 36px 0 28px;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+/* The row of big numbers. Each one sits in its own card. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 22px 0 26px;
+}
+
+.tile {
+  padding: 14px 18px 12px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tile-value {
+  margin-top: 2px;
+  font-family: var(--heading-font);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;     /* digits of equal width, so numbers line up */
+}
+
+/* The small line under a tile's number: a percentage, or a change. */
+.tile-small {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tile-small.good {
+  color: var(--good-text);
+  font-weight: 600;
+}
+
+.tile-small.bad {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+/* A message across the page. The stripe on its left edge carries its colour. */
+.notice {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+}
+
+.notice.success {
+  border-left-color: var(--good-text);
+  background: var(--good-bg);
+  color: var(--good-text);
+}
+
+.notice.error {
+  border-left-color: var(--bad-text);
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.notice.info {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.notice.warning {
+  border-left-color: var(--warn-text);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.caption {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-dark);
+}
+
+
+/* ─── 4. Form controls: boxes, dropdowns, buttons ───────────────────────── */
+
+select,
+textarea,
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-box);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+/* The lines of a dropdown's list. */
+option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+select:hover,
+textarea:hover,
+input[type="text"]:hover,
+input[type="number"]:hover {
+  border-color: var(--line-hover);
+}
+
+/* The box you are in: a coloured edge and a soft glow. */
+select:focus,
+textarea:focus,
+input[type="text"]:focus,
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* A dropdown draws its own small arrow, the same in every browser. */
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: var(--arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;      /* a name too long for the box ends in "…" */
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+input[type="number"] {
+  width: 76px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tick boxes and round choices take the accent colour. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+::placeholder {
+  color: var(--placeholder);
+}
+
+:disabled {
+  cursor: not-allowed;
+}
+
+textarea:disabled,
+input[type="text"]:disabled {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+button,
+.link-button {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+button:hover:enabled,
+.link-button:hover {
+  border-color: var(--line-hover);
+  background: var(--soft);
+  color: var(--text);
+}
+
+/* Reached with the Tab key: the same glow as a text box. */
+button:focus-visible,
+.link-button:focus-visible,
+.nav-item:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* The one main button of a form. */
+button.primary {
+  padding: 8px 18px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+
+button.primary:hover:enabled {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+/* The button that only exists so that Enter means Save (see golden.html). */
+.unseen {
+  position: absolute;
+  left: -9999px;
+}
+
+
+/* ─── 5. The editor: fields on the left, reader on the right ────────────── */
+
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  margin-top: 22px;
+}
+
+.editor-fields,
+.reader {
+  min-width: 0;      /* lets a wide table inside scroll instead of stretching the column */
+}
+
+/* The fields sit together in one white card. */
+.editor-fields {
+  align-self: start;      /* as tall as its fields, not as tall as the reader beside it */
+  padding: 22px 24px 24px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+/* The name above a field, with its "?" beside it. */
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  gap: 20px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+/* The list of ticked sections. When it is empty, show its data-empty text. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+}
+
+.chips:empty::before {
+  content: attr(data-empty);
+  padding: 3px 5px;
+  color: var(--placeholder);
+}
+
+.chip {
+  padding: 2px 11px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: none;
+  color: var(--accent-dark);
+  font-size: 13px;
+}
+
+.chip:hover:enabled {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.buttons {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+
+/* ─── 6. Things that fold open: More, Delete and the panels ─────────────── */
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+/* The small arrow in front; it turns to point down when the part is open. */
+summary::before {
+  content: "›";
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.12s;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.more {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.more > summary {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.more > summary:hover {
+  color: var(--text);
+}
+
+.delete > summary {
+  width: fit-content;     /* as wide as its word, also inside a table */
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow);
+  font-weight: 500;
+}
+
+.delete > button {
+  margin-top: 8px;
+  border-color: var(--bad-text);
+  color: var(--bad-text);
+}
+
+.delete > button:hover:enabled {
+  border-color: var(--bad-text);
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+/* A panel: a card with a title. Press the title to see what is inside. */
+.panel {
+  margin-top: 12px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.editor + .panel {
+  margin-top: 36px;
+}
+
+.panel > summary {
+  padding: 13px 16px;
+  border-radius: var(--radius-card);
+  font-weight: 600;
+}
+
+.panel > summary:hover {
+  background: var(--soft);
+}
+
+.panel[open] > summary {
+  margin-bottom: 6px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.panel > table,
+.panel > .caption {
+  margin: 0 16px 16px;
+  width: calc(100% - 32px);
+}
+
+.panel-body {
+  padding: 6px 16px 16px;
+}
+
+.first-panel {
+  margin-top: 28px;
+}
+
+
+/* ─── 7. The reader ─────────────────────────────────────────────────────── */
+
+.reader {
+  display: flex;
+  flex-direction: column;
+  height: 720px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;      /* keeps the rounded corners when the text scrolls */
+}
+
+#document-picker {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 34px 13px 16px;
+  background-color: var(--soft);
+  font-weight: 600;
+}
+
+#document-picker:focus {
+  box-shadow: none;
+}
+
+.reader-pages {
+  overflow-y: auto;
+  padding: 6px 16px 18px;
+}
+
+.passage {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-box);
+}
+
+/* A ticked section is tinted, so you can see at a glance what is chosen. */
+.passage:has(input:checked) {
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+
+.passage-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.passage-body {
+  font-size: 14px;
+}
+
+.passage-body p,
+.passage-body ul,
+.passage-body ol {
+  margin: 8px 0;
+}
+
+/* A whole document, as the Project screen shows it. */
+.document-text {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.document-text h1 {
+  margin-top: 14px;
+  font-size: 22px;
+}
+
+.document-text h2 {
+  margin: 22px 0 6px;
+  font-size: 17px;
+}
+
+.document-text h3 {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+
+/* ─── 8. The Question helper ────────────────────────────────────────────── */
+
+/* The list of documents to tick. It scrolls, so a long list does not push
+   the rest of the form off the screen. */
+.pick-list {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.pick-all {
+  width: 100%;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.pick-document > summary {
+  padding: 5px 6px;
+  border-radius: 6px;
+}
+
+.pick-document > summary:hover {
+  background: var(--soft);
+}
+
+.pick-size {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pick-section {
+  display: flex;
+  margin: 3px 0 3px 46px;
+}
+
+.pick-difficulty {
+  display: flex;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.drafts {
+  min-width: 0;
+}
+
+/* One draft: a card with the question, the drafted answer, and its button. */
+.draft {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.draft p {
+  margin: 0 0 8px;
+}
+
+.draft-question {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+/* The line of facts under a draft: its difficulty, its sources, the quote check. */
+.draft-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.quote {
+  padding-left: 10px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.link-button {
+  margin-top: 4px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+
+/* ─── 9. The Run screen ─────────────────────────────────────────────────── */
+
+.copy-from {
+  max-width: 520px;
+  margin: 22px 0 26px;
+}
+
+/* The whole form sits in one white card. */
+.run-form {
+  padding: 22px 24px 24px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.run-form > .field {
+  max-width: 520px;
+}
+
+/* One row per stage: its name, the method dropdown, then that method's settings. */
+.stage-row {
+  display: grid;
+  grid-template-columns: 170px 300px 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stage-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  font-weight: 600;
+}
+
+.method {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.method[hidden] {
+  display: none;
+}
+
+.settings {
+  font-size: 14px;
+}
+
+.settings > summary {
+  color: var(--muted);
+}
+
+.settings > summary:hover {
+  color: var(--text);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.setting > label:not(.choice) {
+  min-width: 190px;
+}
+
+.setting select {
+  width: 220px;
+}
+
+.setting input[type="number"] {
+  width: 110px;
+}
+
+/* The text of a retrieved chunk, shown exactly as it is stored. */
+.chunk-text {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  background: var(--soft);
+  font: 12.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+
+/* ─── 10. The Compare screen ────────────────────────────────────────────── */
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.two-columns.narrow-first {
+  grid-template-columns: 220px 1fr;
+  margin-top: 0;
+}
+
+.panel-body .choices {
+  flex-wrap: wrap;
+}
+
+
+/* ─── 11. Tables and badges ─────────────────────────────────────────────── */
+
+table {
+  width: 100%;
+  border-collapse: separate;      /* lets the table have rounded corners */
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The heading row: quiet, on a soft background with rounded ends. */
+th {
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+th:first-child {
+  border-radius: var(--radius-box) 0 0 0;
+}
+
+th:last-child {
+  border-radius: 0 var(--radius-box) 0 0;
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+tr:last-child > td {
+  border-bottom: none;
+}
+
+/* The row under the pointer is tinted, so a long row is easy to follow. */
+tr:hover > td {
+  background: var(--row-hover);
+}
+
+/* A table that stands on the page by itself is a white card, like a panel. */
+main > table {
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+main > table th {
+  border-radius: 0;
+}
+
+/* Two tables in one panel: leave room between them. */
+.panel > table + table {
+  margin-top: 8px;
+}
+
+.passage-body table,
+.document-text table {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* A badge: one or two words in a small rounded label. */
+.badge {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.good {
+  background: var(--good-bg);
+  color: var(--good-text);
+}
+
+.badge.bad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.badge.warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+
+/* ─── 12. The "?" and its card ──────────────────────────────────────────── */
+
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-color: var(--line-strong);
+  border-radius: 50%;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.help-button:hover:enabled {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.help-card {
+  width: min(560px, 90vw);
+  padding: 22px 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 20px 50px rgb(16 24 40 / 0.22);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.help-card::backdrop {
+  background: rgb(16 24 40 / 0.28);
+}
+
+.help-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+
+/* ─── 13. Narrow windows: one column ────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  :root {
+    --side-width: 220px;
+  }
+
+  main {
+    padding: 28px 24px 60px;
+  }
+
+  .editor,
+  .two-columns,
+  .two-columns.narrow-first {
+    grid-template-columns: 1fr;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stage-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .reader {
+    height: 520px;
+  }
+}

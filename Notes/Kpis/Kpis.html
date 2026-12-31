@@ -1,0 +1,184 @@
+<!doctype html>
+<!-- Built by tools/build_notes.py from Kpis.md. Edit the .md file, then rebuild. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPIs</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+  :root {
+    --ground: #f4f2f9; --panel: #ffffff; --soft: #f5f3fa; --row-hover: #faf9fd;
+    --ink: #1d1a2b; --muted: #635d78;
+    --rule: #e7e3f0; --rule-strong: #d4cee3; --mono-bg: #f1eef7;
+    --accent: #6d28d9; --accent-dark: #5b21b6; --accent-soft: #f1eafe; --accent-ring: rgb(109 40 217 / 0.18);
+    --warn: #6d5000; --warn-soft: #fff5d9; --hit: #fff5d9; --hit-rule: #d9a400;
+    --badge-bg: #eeebf4; --badge-ink: #4d4763;
+    --radius-box: 10px; --radius-card: 16px;
+    --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 20px rgb(16 24 40 / 0.05);
+    --c1: #6d28d9; --c2: #0e7676; --c3: #b4432a; --c4: #1f5fa9; --c5: #9b2c6f; --c6: #7a6200;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.25rem 0 0; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow a.home { color: inherit; text-decoration: none; }
+  .eyebrow a.home { color: var(--accent); }
+  .eyebrow a.home:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.86em; }
+  pre code { font-size: 1em; }
+  pre { line-height: 1.5; }
+  .hl { background: transparent; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.8rem; }
+  main { max-width: 54rem; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { color: var(--accent-dark); }
+  .related { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: baseline; }
+  .related a, .related .here { color: var(--badge-ink); text-decoration: none; border: 1px solid transparent; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--badge-bg); font-weight: 600; }
+  .related a:hover { border-color: var(--rule-strong); }
+  .related .here { background: var(--accent-soft); color: var(--accent-dark); }
+
+  section { margin-top: 2rem; }
+  h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 0.6rem; }
+  h3 { font-size: 16px; font-weight: 650; margin: 1.5rem 0 0.4rem; }
+  p, ul, ol { max-width: 72ch; margin: 0.6rem 0; }
+  li { margin: 0.25rem 0; }
+  :not(pre) > code { background: var(--mono-bg); padding: 0.08em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius-box); padding: 0.7rem 0.9rem; overflow-x: auto; line-height: 1.45; }
+
+  /* A table is a white card with a quiet heading row, as in the workbench. */
+  .wrap { overflow-x: auto; margin: 0.9rem 0; border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--muted); background: var(--soft); padding: 8px 14px; }
+  td { vertical-align: top; padding: 9px 14px; border-top: 1px solid var(--rule); }
+  tr:hover > td { background: var(--row-hover); }
+
+  /* An overview page: concept, one line, week. */
+  .overview > p { color: var(--muted); }
+  td strong { color: var(--accent-dark); font-weight: 650; }
+  .overview td:first-child { font-weight: 600; width: 24%; }
+  .overview td:last-child, .overview th:last-child { white-space: nowrap; width: 4.5rem; }
+
+  /* The sections that every note has. */
+  #in-one-line p { font-size: 1.15rem; line-height: 1.45; }
+  #what-i-got-wrong th { background: var(--warn-soft); color: var(--warn); }
+  #what-i-got-wrong td:first-child { color: var(--muted); width: 42%; }
+  #source { color: var(--muted); font-size: 0.9rem; }
+  details { margin: 0.4rem 0 0.9rem; padding: 0.1rem 0 0.1rem 0.8rem; border-left: 3px solid var(--accent); }
+  summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; }
+  details p { margin: 0.4rem 0; }
+  blockquote { margin: 0.8rem 0; padding: 0.1rem 0 0.1rem 0.9rem; border-left: 3px solid var(--rule-strong); color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="note">
+  <div class="eyebrow"><a class="home" href="../index.html">← IITM Notes</a> · Evaluation · 2026-12-30</div>
+  <h1>KPIs</h1>
+<section id="in-one-line">
+<h2>In one line</h2>
+<p>A rate is a count from one run: the questions that got a yes, divided by the questions counted.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works</h2>
+<h3>How a rate is calculated</h3>
+<ul>
+<li>Each question gets a yes or no.</li>
+<li>The rate is the yes answers divided by the questions counted. 16 correct out of 20 is 80%.</li>
+<li>The 1 to 4 scores of the <a href="../LlmJudge/LlmJudge.html">LLM judge</a> are not averaged. They only decide the yes or no.</li>
+</ul>
+<h3>Repeat runs</h3>
+<ul>
+<li>They are not needed to calculate a rate. They show how far to trust it.</li>
+<li>With 20 questions, one question is 5 points. A change of one question is noise unless a repeat run agrees.</li>
+</ul>
+</section>
+<section id="in-my-project">
+<h2>In my project</h2>
+<p><code>share_of_yes</code> in <a href="../_code/Capstone__eka__src__eval__kpi.py.html#L-160">kpi.py</a> works out every rate.</p>
+</section>
+<section id="source">
+<h2>Source</h2>
+<ul>
+<li>Week 6: the eight KPIs.</li>
+<li>My project's help text: <a href="../_code/Capstone__eka__docs__help__metrics.md.html">metrics.md</a>.</li>
+</ul>
+</section>
+
+  <footer>Built from <code>Kpis.md</code>. Edit that file, then run <code>tools/build_notes.py</code>.</footer>
+</main>
+</body>
+</html>

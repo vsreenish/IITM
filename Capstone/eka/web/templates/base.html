@@ -1,0 +1,46 @@
+<!doctype html>
+{# base.html — the frame around every page: the sidebar on the left, the page on the right.
+
+   A page fills in the two blocks below: "title" and "content".
+   The values used here (projects, project, screens, this_screen) are added by
+   show_page() in shared.py. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EKA Workbench{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:,">   {# no tab icon, so the browser does not ask the server for one #}
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="app-name">EKA Workbench</div>
+
+    {# Choosing a project reloads the same screen for that project. #}
+    <form method="get" action="{{ this_screen }}">
+      <label for="project">Project</label>
+      <select id="project" name="project" data-submit-on-change>
+        {% for one_project in projects %}
+          <option value="{{ one_project.key }}" {% if one_project.key == project.key %}selected{% endif %}>
+            {{ one_project.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+
+    <nav>
+      {% for name, link in screens %}
+        <a class="nav-item {% if link == this_screen %}nav-on{% endif %}"
+           href="{{ link }}?project={{ project.key }}">{{ name }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/workbench.js"></script>
+</body>
+</html>

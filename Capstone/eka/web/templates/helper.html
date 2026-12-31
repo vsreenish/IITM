@@ -1,0 +1,172 @@
+{# helper.html — the Question helper screen.
+
+   Filled in by show_helper_page() in helper_page.py. Every {{ name }} below is one of the
+   values that function puts in its "page" dictionary. #}
+
+{% extends "base.html" %}
+{% from "_help.html" import help_button with context %}
+
+{% block title %}Question helper · EKA Workbench{% endblock %}
+
+{% block content %}
+
+{# A locked project (the test fixture) has a fixed golden set: nothing is drafted for it. #}
+{% set lock = "disabled" if project.locked else "" %}
+
+
+<header class="page-head">
+  <h1>Question helper</h1>
+  {{ help_button("concept.question-helper") }}
+</header>
+
+{% if message %}<p class="notice success">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if project.locked %}
+  <p class="caption">This project's golden set is fixed, so nothing can be drafted for it.</p>
+{% endif %}
+
+
+{# ─── The request (left) and the drafts that came back (right) ────────── #}
+
+<div class="editor">
+
+  <form method="post" action="/helper/generate" class="editor-fields">
+    <input type="hidden" name="project" value="{{ project.key }}">
+
+    <div class="field">
+      <div class="field-head">
+        <label>Sections to send</label>
+        {{ help_button("helper.sections") }}
+      </div>
+
+      {# A box marked data-ticks-group ticks every box inside the nearest data-tick-group
+         around it (workbench.js, job 4). "All documents" holds every document; a
+         document holds its sections. Only the section boxes are sent with the form. #}
+      <div class="pick-list" data-tick-group>
+        <label class="choice pick-all">
+          <input type="checkbox" data-ticks-group>
+          All documents
+        </label>
+
+        {% for document in pick_documents %}
+          <details class="pick-document" data-tick-group>
+            <summary>
+              <input type="checkbox" data-ticks-group aria-label="All of {{ document.title }}">
+              <span>{{ document.title }}</span>
+              <span class="pick-size">{{ document.doc_id }} · {{ document.words }} words</span>
+            </summary>
+
+            {% for section in document.sections %}
+              <label class="choice pick-section">
+                <input type="checkbox" name="sections" value="{{ section.ref }}"
+                       data-words="{{ section.words }}" {% if section.ticked %}checked{% endif %}>
+                {{ section.label }}
+              </label>
+            {% endfor %}
+          </details>
+        {% endfor %}
+      </div>
+
+      {# workbench.js (job 5) writes here how much text the ticks come to. #}
+      <p class="caption" id="send-estimate"></p>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="model">Model</label>
+        {{ help_button("helper.model") }}
+      </div>
+      {# data-price-in is the price of a million tokens sent, for the estimate above. #}
+      <select id="model" name="model">
+        <option value="{{ stand_in }}" data-price-in="0">Stand-in (offline, sends nothing)</option>
+        {% for choice in model_choices %}
+          <option value="{{ choice.name }}" data-price-in="{{ choice.price_in }}"
+                  {% if form.model == choice.name and choice.usable %}selected{% endif %}
+                  {% if not choice.usable %}disabled{% endif %}>
+            {{ choice.label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="how_many">How many drafts</label>
+      </div>
+      <input type="number" id="how_many" name="how_many" min="1" max="{{ most_drafts }}" required
+             value="{{ form.how_many }}">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Difficulty</label>
+        {{ help_button("golden.difficulty") }}
+      </div>
+      {% for difficulty, label in difficulty_labels.items() %}
+        <label class="choice pick-difficulty">
+          <input type="checkbox" name="difficulties" value="{{ difficulty }}"
+                 {% if difficulty in form.difficulties %}checked{% endif %}>
+          {{ label }}
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="buttons">
+      {# While the model is working the button shows its data-busy text (workbench.js, job 6). #}
+      <button type="submit" class="primary" data-busy="Asking the model…" {{ lock }}>
+        {% if draft_rows %}Generate again{% else %}Generate{% endif %}
+      </button>
+    </div>
+  </form>
+
+
+  <div class="drafts">
+    <div class="field-head">
+      <label>Drafts</label>
+      {{ help_button("helper.drafts") }}
+    </div>
+
+    {% if not draft_rows %}
+      <p class="caption">None yet.</p>
+    {% endif %}
+
+    {% for row in draft_rows %}
+      {% set draft = row.draft %}
+      <div class="draft">
+        <p class="draft-question">{{ draft.question }}</p>
+        <p>{{ draft.ideal_answer }}</p>
+
+        <p class="draft-facts">
+          <span class="badge">{{ row.difficulty }}</span>
+          <span>{{ row.sources }}</span>
+          <span class="badge {{ row.quote_colour }}">{{ row.quote_label }}</span>
+        </p>
+
+        {% if draft.evidence %}
+          <details class="more">
+            <summary>Supporting sentence</summary>
+            {% for sentence in draft.evidence %}
+              <p class="quote">{{ sentence }}</p>
+            {% endfor %}
+          </details>
+        {% endif %}
+
+        {% if draft.saved_as %}
+          <p class="caption">
+            Added to the golden set as
+            <a href="/golden?project={{ project.key }}&question={{ draft.saved_as }}">{{ draft.saved_as }}</a>
+          </p>
+        {% else %}
+          <a class="link-button" href="/golden?project={{ project.key }}&draft={{ row.number }}">Open in the editor</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {% if draft_rows and drafts_cost %}
+      <p class="caption">These drafts cost ${{ "%.4f" | format(drafts_cost) }}.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

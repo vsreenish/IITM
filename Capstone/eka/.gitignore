@@ -1,0 +1,8 @@
+results.db
+results.db-journal
+qdrant_storage/
+.cache/
+__pycache__/
+.pytest_cache/
+.env
+data/*_drafts.json

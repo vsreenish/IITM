@@ -1,0 +1,299 @@
+{# run.html — the Run screen.
+
+   Filled in by show_run_page() in run_page.py. Every {{ name }} below is one of the
+   values that function puts in its "page" dictionary. #}
+
+{% extends "base.html" %}
+{% from "_help.html" import help_button with context %}
+
+{% block title %}Run · EKA Workbench{% endblock %}
+
+{% block content %}
+
+<header class="page-head">
+  <h1>Run</h1>
+  {{ help_button("concept.run") }}
+</header>
+
+{% if message %}<p class="notice success">{{ message }}</p>{% endif %}
+
+
+{# ─── Start from an earlier run's settings ────────────────────────────── #}
+{# Choosing one reloads the page with that run's settings in the form below. #}
+
+<form method="get" action="/run" class="copy-from">
+  <input type="hidden" name="project" value="{{ project.key }}">
+  {% if result %}<input type="hidden" name="run" value="{{ result.manifest.run_id }}">{% endif %}
+
+  <div class="field-head">
+    <label for="copy_from">Copy settings from</label>
+    {{ help_button("concept.one-change") }}
+  </div>
+  <select id="copy_from" name="copy_from" data-submit-on-change>
+    <option value="">An earlier run, or the defaults</option>
+    <option value="{{ defaults }}">Default settings</option>
+    {% for run in earlier_runs %}
+      <option value="{{ run.id }}">{{ run.name }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+
+{# ─── The form: a name, then one row per stage ────────────────────────── #}
+
+<form method="post" action="/run/start" class="run-form">
+  <input type="hidden" name="project" value="{{ project.key }}">
+
+  <div class="field">
+    <div class="field-head"><label for="label">Name for this run</label></div>
+    <input type="text" id="label" name="label" value="{{ label }}" placeholder="baseline">
+  </div>
+
+  {% for row in stages %}
+    <div class="stage-row">
+
+      <div class="stage-name">
+        <label for="{{ row.stage }}-method">{{ row.title }}</label>
+        {{ help_button(row.help_key) }}
+      </div>
+
+      {# The method for this stage. workbench.js shows the settings of the one chosen. #}
+      <select id="{{ row.stage }}-method" name="{{ row.stage }}.method" data-shows="{{ row.stage }}">
+        {% for method in row.methods %}
+          <option value="{{ method.name }}" {% if method.name == row.chosen_method %}selected{% endif %}>
+            {{ method.title }}
+          </option>
+        {% endfor %}
+      </select>
+
+      {# Every method's settings are on the page; only the chosen method's are shown. #}
+      {% for method in row.methods %}
+        <div class="method" data-group="{{ row.stage }}" data-name="{{ method.name }}" hidden>
+          {{ help_button(method.help_key) }}
+
+          {% if method.controls %}
+            <details class="settings">
+              <summary>Settings</summary>
+              {% for control in method.controls %}
+                <div class="setting">
+                  {% if control.kind == "checkbox" %}
+                    <label class="choice">
+                      <input type="checkbox" name="{{ control.field_name }}"
+                             {% if control.value %}checked{% endif %}>
+                      {{ control.label }}
+                    </label>
+                  {% elif control.kind == "select" %}
+                    <label for="{{ control.field_name }}">{{ control.label }}</label>
+                    <select id="{{ control.field_name }}" name="{{ control.field_name }}">
+                      {% for option in control.options %}
+                        <option value="{{ option }}" {% if option == control.value %}selected{% endif %}>
+                          {{ option }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  {% else %}
+                    <label for="{{ control.field_name }}">{{ control.label }}</label>
+                    <input type="{{ control.kind }}" id="{{ control.field_name }}"
+                           name="{{ control.field_name }}" value="{{ control.value }}"
+                           {% if control.kind == "number" %}step="{{ control.step }}"{% endif %}
+                           {% if control.lowest is not none %}min="{{ control.lowest }}"{% endif %}
+                           {% if control.highest is not none %}max="{{ control.highest }}"{% endif %}>
+                  {% endif %}
+                  {{ help_button(control.help_key) }}
+                </div>
+              {% endfor %}
+            </details>
+          {% endif %}
+
+          {% if method.changed %}
+            <span class="caption">Changed from default · {{ method.changed }}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+    </div>
+  {% endfor %}
+
+  {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+  {% if not has_golden_set %}
+    <p class="notice info">
+      This project has no golden set yet, so there is nothing to measure against.
+      Write questions on the Golden set screen, or choose the test fixture project to try a run.
+    </p>
+  {% endif %}
+
+  <div class="buttons">
+    <button type="submit" class="primary" {% if not has_golden_set %}disabled{% endif %}>Run</button>
+  </div>
+</form>
+
+
+{# ─── The result of a run ─────────────────────────────────────────────── #}
+
+{% if result %}
+  {% set manifest = result.manifest %}
+
+  <hr>
+
+  <h2>{{ manifest.label }} · {{ manifest.run_id }}</h2>
+  {% if manifest.mode == "fake" %}
+    <p class="caption">
+      Offline stand-ins: these numbers prove the wiring, not answer quality.
+      {{ help_button("concept.offline-mode") }}
+    </p>
+  {% endif %}
+
+  <div class="tiles">
+    {% for tile in result.tiles %}
+      <div class="tile" title="{{ tile.hover }}">
+        <div class="tile-label">{{ tile.label }}</div>
+        <div class="tile-value">{{ tile.big }}</div>
+        <div class="tile-small">{{ tile.small }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {# What building the index took: which work was done now, and which was used again. #}
+  {% set work = result.built_or_reused %}
+  <details class="panel">
+    <summary>
+      Built or reused · embeddings: {{ work.reused }} reused, {{ work.built }} built
+      {{ help_button("concept.built-or-reused") }}
+    </summary>
+
+    <table>
+      <tr><th>Stage</th><th>Method</th><th>In this run</th></tr>
+      {% for row in work.rows %}
+        <tr><td>{{ row.stage }}</td><td>{{ row.method }}</td><td>{{ row.work }}</td></tr>
+      {% endfor %}
+    </table>
+  </details>
+
+  {# The course's weekly KPI snapshot: KPI, Value, How measured, Notes. #}
+  <details class="panel">
+    <summary>All numbers</summary>
+
+    <table>
+      <tr><th>KPI</th><th>Value</th><th>How measured</th><th>Notes</th></tr>
+      {% for row in result.kpi_rows %}
+        <tr>
+          <td>{{ row.label }} {{ help_button("metric." + row.key) }}</td>
+          <td>{{ row.value }}</td>
+          <td>{{ row.how_measured }}</td>
+          <td>{{ row.notes }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <table>
+      <tr><th>Supporting number</th><th>Value</th><th>How measured</th><th>Notes</th></tr>
+      {% for row in result.supporting_rows %}
+        <tr>
+          <td>{{ row.label }} {{ help_button("metric." + row.key) }}</td>
+          <td>{{ row.value }}</td>
+          <td>{{ row.how_measured }}</td>
+          <td>{{ row.notes }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <p class="caption">
+      {{ manifest.n_docs }} documents · {{ manifest.index_stats.n_chunks }} chunks ·
+      {{ manifest.n_questions }} questions · configuration {{ manifest.config_hash }} ·
+      index cost ${{ "%.6f" | format(manifest.index_cost_usd) }}
+    </p>
+  </details>
+
+  <details class="panel" id="per-question" {% if result.opened_question %}open{% endif %}>
+    <summary>Per question</summary>
+
+    <table>
+      <tr>
+        <th>Id</th><th>Question</th><th>Correct</th><th>Evidence found</th><th>Declined</th>
+        <th>Top score</th><th>Latency (ms)</th><th>Retries</th><th>Error</th>
+      </tr>
+      {% for row in result.question_rows %}
+        <tr>
+          {# The id opens that question below the table. #}
+          <td>
+            <a href="/run?project={{ project.key }}&run={{ manifest.run_id }}&question={{ row.id }}#per-question">
+              {{ row.id }}
+            </a>
+          </td>
+          <td>{{ row.question }}</td>
+          <td>{{ row.correct }}</td>
+          <td>{{ row.evidence_found }}</td>
+          <td>{{ row.declined }}</td>
+          <td>{{ row.top_score }}</td>
+          <td>{{ row.latency_ms }}</td>
+          <td>{{ row.retries }}</td>
+          <td>{{ row.error }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    {% if result.opened_question %}
+      {% set opened = result.opened_question %}
+      <div class="panel-body">
+        <h3>{{ opened.question_id }} · {{ opened.question }}</h3>
+        <p><strong>Answer.</strong> {{ opened.answer or "(none)" }}</p>
+        {% if opened.judge %}
+          <p class="caption">
+            {% if opened.judge.proxy %}Proxy score.{% endif %} {{ opened.judge.reasoning }}
+          </p>
+        {% endif %}
+
+        {% for chunk in opened.retrieved %}
+          <p>
+            <strong>{{ chunk.rank }}. {{ chunk.doc_id }}</strong> ·
+            sections {{ chunk.section_ids | join(", ") }} ·
+            score {{ "%.3f" | format(chunk.score) }}
+          </p>
+          <pre class="chunk-text">{{ chunk.text }}</pre>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="caption">Choose a question's id to see its answer and the chunks retrieved for it.</p>
+    {% endif %}
+  </details>
+{% endif %}
+
+
+{# ─── The embedding cache ─────────────────────────────────────────────── #}
+{# Every embedding made so far, counted per embedder. It belongs to all projects. #}
+
+<details class="panel {% if not result %}first-panel{% endif %}" id="embedding-cache">
+  <summary>Embedding cache {{ help_button("concept.embedding-cache") }}</summary>
+
+  {% if kept_embeddings %}
+    <table>
+      <tr><th>Embedder and its settings</th><th>Kept embeddings</th><th>Size on disk</th><th></th></tr>
+      {% for line in kept_embeddings %}
+        <tr>
+          <td>{{ line.embedder }}</td>
+          <td>{{ "{:,}".format(line.vectors) }}</td>
+          <td>{{ line.size }}</td>
+          <td>
+            <form method="post" action="/run/embeddings/delete">
+              <input type="hidden" name="project" value="{{ project.key }}">
+              <input type="hidden" name="embedder" value="{{ line.embedder }}">
+              {% if result %}<input type="hidden" name="run" value="{{ result.manifest.run_id }}">{% endif %}
+              <details class="delete">
+                <summary>Delete</summary>
+                <button type="submit">Delete these {{ "{:,}".format(line.vectors) }}</button>
+              </details>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <p class="caption">
+      Deleting loses no results. The next run that needs these embeddings makes them again,
+      and pays for them again.
+    </p>
+  {% else %}
+    <p class="caption">Nothing is kept yet. The first run fills it.</p>
+  {% endif %}
+</details>
+
+{% endblock %}

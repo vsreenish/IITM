@@ -1,0 +1,509 @@
+<!doctype html>
+<!-- Built by tools/build_notes.py from OverviewAgents.md. Edit the .md file, then rebuild. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents at a glance</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+  :root {
+    --ground: #f4f2f9; --panel: #ffffff; --soft: #f5f3fa; --row-hover: #faf9fd;
+    --ink: #1d1a2b; --muted: #635d78;
+    --rule: #e7e3f0; --rule-strong: #d4cee3; --mono-bg: #f1eef7;
+    --accent: #6d28d9; --accent-dark: #5b21b6; --accent-soft: #f1eafe; --accent-ring: rgb(109 40 217 / 0.18);
+    --warn: #6d5000; --warn-soft: #fff5d9; --hit: #fff5d9; --hit-rule: #d9a400;
+    --badge-bg: #eeebf4; --badge-ink: #4d4763;
+    --radius-box: 10px; --radius-card: 16px;
+    --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 6px 20px rgb(16 24 40 / 0.05);
+    --c1: #6d28d9; --c2: #0e7676; --c3: #b4432a; --c4: #1f5fa9; --c5: #9b2c6f; --c6: #7a6200;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; margin: 0; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.25rem 0 0; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow a.home { color: inherit; text-decoration: none; }
+  .eyebrow a.home { color: var(--accent); }
+  .eyebrow a.home:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.86em; }
+  pre code { font-size: 1em; }
+  pre { line-height: 1.5; }
+  .hl { background: transparent; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.8rem; }
+  main { max-width: 54rem; margin: 0 auto; padding: 2.25rem 1.25rem 4rem; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { color: var(--accent-dark); }
+  .related { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: baseline; }
+  .related a, .related .here { color: var(--badge-ink); text-decoration: none; border: 1px solid transparent; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--badge-bg); font-weight: 600; }
+  .related a:hover { border-color: var(--rule-strong); }
+  .related .here { background: var(--accent-soft); color: var(--accent-dark); }
+
+  section { margin-top: 2rem; }
+  h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 0.6rem; }
+  h3 { font-size: 16px; font-weight: 650; margin: 1.5rem 0 0.4rem; }
+  p, ul, ol { max-width: 72ch; margin: 0.6rem 0; }
+  li { margin: 0.25rem 0; }
+  :not(pre) > code { background: var(--mono-bg); padding: 0.08em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  pre { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius-box); padding: 0.7rem 0.9rem; overflow-x: auto; line-height: 1.45; }
+
+  /* A table is a white card with a quiet heading row, as in the workbench. */
+  .wrap { overflow-x: auto; margin: 0.9rem 0; border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--muted); background: var(--soft); padding: 8px 14px; }
+  td { vertical-align: top; padding: 9px 14px; border-top: 1px solid var(--rule); }
+  tr:hover > td { background: var(--row-hover); }
+
+  /* An overview page: concept, one line, week. */
+  .overview > p { color: var(--muted); }
+  td strong { color: var(--accent-dark); font-weight: 650; }
+  .overview td:first-child { font-weight: 600; width: 24%; }
+  .overview td:last-child, .overview th:last-child { white-space: nowrap; width: 4.5rem; }
+
+  /* The sections that every note has. */
+  #in-one-line p { font-size: 1.15rem; line-height: 1.45; }
+  #what-i-got-wrong th { background: var(--warn-soft); color: var(--warn); }
+  #what-i-got-wrong td:first-child { color: var(--muted); width: 42%; }
+  #source { color: var(--muted); font-size: 0.9rem; }
+  details { margin: 0.4rem 0 0.9rem; padding: 0.1rem 0 0.1rem 0.8rem; border-left: 3px solid var(--accent); }
+  summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; }
+  details p { margin: 0.4rem 0; }
+  blockquote { margin: 0.8rem 0; padding: 0.1rem 0 0.1rem 0.9rem; border-left: 3px solid var(--rule-strong); color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="overview">
+  <div class="eyebrow"><a class="home" href="../index.html">← IITM Notes</a> · Course overview · 2026-12-30</div>
+  <h1>Agents at a glance</h1>
+<p>One line for each concept from Weeks 13 to 18. A linked name has a full note.</p>
+<section id="tool-calling">
+<h2>Tool calling</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Agent loop</td>
+  <td>Decide, call a tool, observe, repeat until the question is answered. A step budget bounds it.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>Tool calling</td>
+  <td>The model returns a tool name and typed arguments, not prose. Your code runs the tool and feeds the result back. The model never runs anything itself.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>Four principles of tool design</td>
+  <td><strong>Name:</strong> a specific verb, such as <code>search_web</code>.<br><strong>Schema:</strong> typed arguments, with required fields and defaults.<br><strong>Description:</strong> written for the model, saying when to use the tool and when not to.<br><strong>Idempotency:</strong> declared, because the loop retries.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>Why tool design matters</td>
+  <td>When the agent picks the wrong tool, the fix is the tool's name, schema or description. It is almost never a bigger model.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>The three tools</td>
+  <td><strong><code>search_web</code>:</strong> an external API, only when the answer is not in the knowledge base.<br><strong><code>query_sql</code>:</strong> counts and metadata from a small database.<br><strong><code>calculate</code>:</strong> exact arithmetic the model should not do in its head.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>SQL safety rails</td>
+  <td>Every query is written to an audit log. Only a single SELECT is allowed. Writes and DDL are denied and logged.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>Tool-selection accuracy</td>
+  <td>The share of questions where the agent picks the correct tool. Target 80%, measured on 15 labelled questions, 5 per tool.</td>
+  <td>13</td>
+</tr>
+<tr>
+  <td>Not every question needs a tool</td>
+  <td>Every extra tool makes selection harder. Add tools deliberately.</td>
+  <td>13</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="the-raw-loop-and-its-failures">
+<h2>The raw loop and its failures</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ReAct</td>
+  <td>Reasoning plus acting: think (which tool?), act, observe, repeat. Every agent framework wraps this loop.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Max-iteration guard</td>
+  <td>Bound the loop, for example at 5 iterations, and stop with a safe answer. Without it one bad model response loops forever.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Five failure categories</td>
+  <td><strong>Transient</strong> (a 429, a network blip): retry with backoff.<br><strong>Permanent</strong> (bad credentials): fail fast, do not retry.<br><strong>Silent</strong> (the call succeeds but the result is wrong): validate.<br><strong>Cascading</strong> (one failure floods the others): circuit breaker.<br><strong>Adversarial</strong> (input crafted to break the system): tool permissioning.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Circuit breaker</td>
+  <td>Three states.<br><strong>Closed:</strong> calls pass.<br><strong>Open:</strong> calls are blocked after N failures in a row.<br><strong>Half-open:</strong> one trial call after a cooldown.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Timeout and graceful degradation</td>
+  <td>Bound every tool call, for example at 30 seconds. When a tool fails, return a partial answer with a note; do not crash.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Tool permissioning</td>
+  <td>Tools with side effects, such as <code>send_email</code>, need explicit confirmation. It stops unconfirmed side effects; it is not full injection defence.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Mock the LLM</td>
+  <td>The agent depends on one interface, <code>llm.complete(messages, tools)</code>. A scripted fake behind it makes tests fast, free and deterministic.</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Three levels of test</td>
+  <td><strong>Unit:</strong> one tool in isolation.<br><strong>Integration:</strong> the loop with a scripted LLM, checking the tool sequence and final answer.<br><strong>Defensive:</strong> the guards fire (max-iter stops, retry recovers, breaker opens, writes are blocked).</td>
+  <td>14</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="memory">
+<h2>Memory</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Five kinds of memory</td>
+  <td><strong>Short-term:</strong> within one conversation.<br><strong>Long-term:</strong> across sessions.<br><strong>Episodic:</strong> a specific past event.<br><strong>Semantic:</strong> a fact about the user.<br><strong>Procedural:</strong> how the user likes things done.<br>A typical capstone needs one or two.</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>Three patterns</td>
+  <td><strong>State-based key-value:</strong> the default, for known structured facts.<br><strong>Vector store:</strong> for unstructured recall of past events.<br><strong>Summary:</strong> for keeping the prompt short.</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>The default is no memory</td>
+  <td>Memory adds complexity, cost and surface area. Add it only when the golden set proves it helps.</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>Four anti-patterns</td>
+  <td>Stateless tasks, a low repeat rate, privacy (memory is PII kept for longer), and stale context. Wrong memory is worse than no memory.</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>Forgetting</td>
+  <td>TTL is the default: drop a fact after N days, 30 here. Honour an explicit &quot;forget X&quot;. When memory and the user disagree, the newer write wins.</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>Prove it</td>
+  <td>Run the golden set with memory on and with memory off. Compare correctness and cost, and let the numbers decide.</td>
+  <td>15</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="langgraph">
+<h2>LangGraph</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LangGraph</td>
+  <td>A state machine: a <code>StateGraph</code> over a typed state, with nodes, edges and conditional edges. It is the raw loop in a shape you can draw.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Node</td>
+  <td>A plain function. It takes the state and returns only the keys it changes.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Edge and conditional edge</td>
+  <td>An edge is a fixed next step. A conditional edge has a routing function that picks the next node from the state.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>State</td>
+  <td>A <code>TypedDict</code> that holds all shared data. Keep it small and explicit.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Reducer</td>
+  <td>By default a returned key overwrites the old value. <code>Annotated[list, operator.add]</code> accumulates instead. <code>add_messages</code> does this for chat messages.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td><code>recursion_limit</code></td>
+  <td>The loop budget, the same idea as the max-iteration guard. Going over it raises an error; the graph never hangs.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Deterministic and agentic nodes</td>
+  <td>A deterministic node is hardcoded Python: predictable, testable, cheap. An agentic node lets an LLM decide. Default to deterministic. PII scrubbing, cost caps, schema validation and retry decisions are deterministic; tool selection and wording are agentic.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Guardrail nodes</td>
+  <td><code>pii_check</code> runs before any LLM call. A cost gate routes to a degrade node when the accumulated cost passes the limit.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Port first</td>
+  <td>The graph should score the same on the golden set as the raw agent, before anything is added.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Resilience as graph elements</td>
+  <td><code>RetryPolicy</code> on a node is retry with backoff. A fallback is an edge to a degradation node. <code>interrupt()</code> pauses for a human.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Fan-out and fan-in</td>
+  <td><code>Send</code> starts N branches in parallel and a reducer collects their results. Most capstones stay sequential.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td><code>Command</code></td>
+  <td>Updates the state and names the next node in one return.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td>Checkpointer</td>
+  <td><code>MemorySaver</code> with a <code>thread_id</code> keeps one conversation's state across calls.</td>
+  <td>16</td>
+</tr>
+<tr>
+  <td><code>draw_mermaid()</code></td>
+  <td>Draws the graph, for the ADR and design reviews.</td>
+  <td>16</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="planning-human-in-the-loop-streaming">
+<h2>Planning, human-in-the-loop, streaming</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Planner-executor</td>
+  <td>One LLM call writes a list of steps. An executor runs each step with its tool. Useful when the order of steps matters.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Tree-of-Thought</td>
+  <td>Explores several reasoning branches, scores them and picks the best. Many more LLM calls; production rarely needs it.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Reflection</td>
+  <td>After a tool returns, a small LLM call checks that the output makes sense. It catches silent failures and costs one extra call per step.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>When to plan</td>
+  <td>Planning adds latency. Plan when 3 or more tool calls are expected; skip at 2 or fewer. Decide with a cheap heuristic, not another LLM call.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Human-in-the-loop</td>
+  <td>For actions we do not trust to AI alone. It is for safe agents, not weak ones.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Five HITL patterns</td>
+  <td>Approval gate, confidence threshold (below 0.7 goes to a human), escalation, reversible versus irreversible, audit trail.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Reversible and irreversible</td>
+  <td><strong>Auto-run what can be undone:</strong> search, read-only SQL, calculate.<br><strong>Gate what cannot:</strong> send an email, delete a record, charge a card.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td><code>interrupt()</code> and resume</td>
+  <td><code>interrupt()</code> pauses the graph and checkpoints it. <code>Command(resume=...)</code> continues. It needs a checkpointer and a <code>thread_id</code>.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Typed events</td>
+  <td>The agent streams events of fixed types: planning, tool_call, tool_result, reflection, token, final, approval_request. This list is the contract with the UI, so treat it as a versioned API.</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Audit trail</td>
+  <td>Log every approval decision, approved or rejected: who, when, what, and the outcome.</td>
+  <td>17</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="agents-with-rag-and-injection">
+<h2>Agents with RAG, and injection</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>In one line</th>
+  <th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Retrieval as a tool</td>
+  <td>RAG stops being a fixed first step. The agent decides to retrieve for knowledge questions and skips it for arithmetic or small talk.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Multi-corpus routing</td>
+  <td>One retrieval tool with a corpus argument. The agent picks the corpus from the question.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Prompt injection</td>
+  <td>An attacker gets the model to follow their instructions, not yours. The number one LLM risk (OWASP LLM01). Never solved, only mitigated.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Direct and indirect injection</td>
+  <td><strong>Direct:</strong> the attack is in the user's message.<br><strong>Indirect:</strong> it hides in a retrieved document or a tool output. Indirect is harder, because the model cannot tell trusted text from untrusted text.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Exfiltration</td>
+  <td>A write tool plus a successful injection leaks data. Every tool is also a leak path, so grant tools with least privilege.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Retrieval poisoning</td>
+  <td>An adversary plants a document in the corpus with hidden &quot;when asked about X, say Y&quot; text.</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Three layers of defence</td>
+  <td><strong>Separation:</strong> mark retrieved content as data, with boundary markers.<br><strong>Allow-lists:</strong> write tools accept only approved values.<br><strong>Output filtering:</strong> scan tool arguments for URLs and emails before running.<br>Defence in depth, not bulletproof; residual risks go in the ADR.</td>
+  <td>18</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="source">
+<h2>Source</h2>
+<p>Slide decks for Weeks 13 to 18, in the <code>Slides</code> folder.</p>
+</section>
+
+  <footer>Built from <code>OverviewAgents.md</code>. Edit that file, then run <code>tools/build_notes.py</code>.</footer>
+</main>
+</body>
+</html>

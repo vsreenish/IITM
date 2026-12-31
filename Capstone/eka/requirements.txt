@@ -1,0 +1,12 @@
+fastapi
+httpx
+jinja2
+mistune
+numpy
+openai>=1.40
+pydantic>=2
+pytest
+python-dotenv
+python-multipart
+pyyaml
+uvicorn

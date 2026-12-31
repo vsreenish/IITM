@@ -1,0 +1,211 @@
+{# compare.html — the Compare and decide screen.
+
+   Filled in by show_compare_page() in compare_page.py. Every {{ name }} below is one
+   of the values that function puts in its "page" dictionary. #}
+
+{% extends "base.html" %}
+{% from "_help.html" import help_button with context %}
+
+{% block title %}Compare and decide · EKA Workbench{% endblock %}
+
+{% block content %}
+
+<header class="page-head">
+  <h1>Compare and decide</h1>
+</header>
+
+{% if message %}<p class="notice success">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if notice %}<p class="notice info">{{ notice }}</p>{% endif %}
+
+
+{# ─── Which two runs ──────────────────────────────────────────────────── #}
+{# Choosing a run reloads the page with the new comparison. #}
+
+{% if runs | length >= 2 %}
+  <form method="get" action="/compare" class="two-columns">
+    <input type="hidden" name="project" value="{{ project.key }}">
+
+    <div class="field">
+      <div class="field-head"><label for="a">Baseline (A)</label></div>
+      <select id="a" name="a" data-submit-on-change>
+        {% for run in runs %}
+          <option value="{{ run.id }}" {% if run.id == a_id %}selected{% endif %}>{{ run.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><label for="b">Candidate (B)</label></div>
+      <select id="b" name="b" data-submit-on-change>
+        {% for run in runs %}
+          <option value="{{ run.id }}" {% if run.id == b_id %}selected{% endif %}>{{ run.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+{% endif %}
+
+
+{% if comparison %}
+
+  {# ─── Is the comparison fair, and what was changed ──────────────────── #}
+
+  {% for warning in comparison.warnings %}
+    <p class="notice warning">{{ warning }}</p>
+  {% endfor %}
+
+  <p><strong>Changed:</strong> {{ comparison.setting_changes | join("; ") or "nothing" }}</p>
+
+
+  {# ─── Headline: run B, and how far it moved from run A ──────────────── #}
+
+  <div class="tiles">
+    {% for tile in tiles %}
+      <div class="tile" title="{{ tile.hover }}">
+        <div class="tile-label">{{ tile.label }}</div>
+        <div class="tile-value">{{ tile.big }}</div>
+        <div class="tile-small {{ tile.colour }}">{{ tile.change }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <p>
+    <strong>Questions:</strong>
+    {{ comparison.fixed }} fixed · {{ comparison.broke }} broke ·
+    {{ comparison.questions | length - comparison.fixed - comparison.broke }} unchanged
+  </p>
+
+
+  {# ─── The detail ────────────────────────────────────────────────────── #}
+
+  <details class="panel">
+    <summary>All numbers</summary>
+    <table>
+      <tr><th>KPI</th><th>A</th><th>B</th><th>Change</th><th>Better</th></tr>
+      {% for row in comparison.kpis %}
+        <tr>
+          <td>{{ row.label }} {{ help_button("metric." + row.key) }}</td>
+          <td>{{ row.a_text }}</td>
+          <td>{{ row.b_text }}</td>
+          <td>{{ row.delta_text }}</td>
+          <td>
+            {% if row.better == "a" %}A{% elif row.better == "b" %}B{% elif row.better == "same" %}={% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  </details>
+
+  <details class="panel">
+    <summary>Per question</summary>
+    <table>
+      <tr><th>Id</th><th>Question</th><th>A</th><th>B</th><th>Change</th></tr>
+      {% for row in question_rows %}
+        <tr>
+          <td>{{ row.question_id }}</td>
+          <td>{{ row.question }}</td>
+          <td>{{ "yes" if row.a_correct else "no" }}</td>
+          <td>{{ "yes" if row.b_correct else "no" }}</td>
+          <td>
+            {% if row.change == "FIXED" %}
+              <span class="badge good">Fixed</span>
+            {% elif row.change == "BROKE" %}
+              <span class="badge bad">Broke</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  </details>
+
+
+  {# ─── Record a decision ─────────────────────────────────────────────── #}
+
+  <details class="panel" {% if error %}open{% endif %}>
+    <summary>Record a decision {{ help_button("concept.decision") }}</summary>
+
+    <form method="post" action="/compare/decide" class="panel-body">
+      <input type="hidden" name="project" value="{{ project.key }}">
+      <input type="hidden" name="a" value="{{ a_id }}">
+      <input type="hidden" name="b" value="{{ b_id }}">
+
+      <div class="two-columns narrow-first">
+        <div class="field">
+          <div class="field-head"><label for="stage">Stage</label></div>
+          <select id="stage" name="stage">
+            {% for one_stage in stages %}
+              <option value="{{ one_stage.stage }}" {% if one_stage.stage == stage_chosen %}selected{% endif %}>
+                {{ one_stage.title }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="question">What was being decided?</label></div>
+          <input type="text" id="question" name="question" value="{{ form.question }}"
+                 placeholder="Which chunk size for the baseline?">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Chosen run</label></div>
+        <div class="choices">
+          {% for run in runs_compared %}
+            <label class="choice">
+              <input type="radio" name="chosen" value="{{ run.id }}"
+                     {% if run.id == run_chosen %}checked{% endif %}>
+              {{ run.name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="reason">Why</label></div>
+        <textarea id="reason" name="reason" rows="3"
+                  placeholder="In your own words. The numbers are attached automatically.">{{ form.reason }}</textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="revisit_when">Look again when</label></div>
+        <input type="text" id="revisit_when" name="revisit_when" value="{{ form.revisit_when }}"
+               placeholder="For example: when the reranker is switched on">
+      </div>
+
+      <div class="buttons">
+        <button type="submit" class="primary">Record decision</button>
+      </div>
+    </form>
+  </details>
+
+{% endif %}
+
+
+{# ─── Decisions made so far ───────────────────────────────────────────── #}
+
+{% if decisions %}
+  <details class="panel">
+    <summary>Decisions recorded ({{ decisions | length }})</summary>
+    <table>
+      <tr>
+        <th>No.</th><th>When</th><th>Stage</th><th>Question</th><th>Chosen run</th>
+        <th>Why</th><th>Look again when</th>
+      </tr>
+      {% for decision in decisions %}
+        <tr>
+          <td>{{ decision.decision_id }}</td>
+          <td>{{ decision.created_at[:10] }}</td>
+          <td>{{ decision.stage }}</td>
+          <td>{{ decision.question }}</td>
+          <td>{{ decision.chosen_run }}</td>
+          <td>{{ decision.reason }}</td>
+          <td>{{ decision.revisit_when }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </details>
+{% endif %}
+
+{% endblock %}

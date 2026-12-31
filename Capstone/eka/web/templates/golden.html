@@ -1,0 +1,269 @@
+{# golden.html — the Golden set screen.
+
+   Filled in by show_golden_page() in golden_page.py. Every {{ name }} below is one of the
+   values that function puts in its "page" dictionary. #}
+
+{% extends "base.html" %}
+{% from "_help.html" import help_button with context %}
+
+{% block title %}Golden set · EKA Workbench{% endblock %}
+
+{% block content %}
+
+{# A locked project (the test fixture) can be read but not edited. #}
+{% set lock = "disabled" if project.locked else "" %}
+
+
+{# ─── Headline: how far along the set is ──────────────────────────────── #}
+
+<header class="page-head">
+  <h1>Golden set</h1>
+  {{ help_button("concept.golden-set") }}
+</header>
+
+<div class="tiles">
+  {% for tile in tiles %}
+    <div class="tile" title="{{ tile.hover }}">
+      <div class="tile-label">{{ tile.label }}</div>
+      <div class="tile-value">{{ tile.have }} / {{ tile.wanted }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+
+{# ─── Which question is open ──────────────────────────────────────────── #}
+
+<form method="get" action="/golden">
+  <input type="hidden" name="project" value="{{ project.key }}">
+  <select name="question" data-submit-on-change aria-label="Open a question">
+    <option value="{{ new }}">New question</option>
+    {% for question in questions %}
+      <option value="{{ question.id }}" {% if question.id == form.question_id %}selected{% endif %}>
+        {{ question.id }} · {{ question.question }}
+      </option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if message %}<p class="notice success">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if form.draft != no_draft %}
+  <p class="notice info">
+    A draft from the Question helper. It joins the golden set when you press Save.
+    <a href="/helper?project={{ project.key }}">Back to the drafts</a>
+  </p>
+{% endif %}
+{% if project.locked %}
+  <p class="caption">This set is fixed: the automated tests depend on it.</p>
+{% endif %}
+
+
+{# ─── The editor (left) and the source reader (right) ─────────────────── #}
+{# Both halves are one form, so the ticked sections are sent with the question. #}
+
+<form method="post" action="/golden/save" class="editor">
+  <input type="hidden" name="project" value="{{ project.key }}">
+  <input type="hidden" name="question_id" value="{{ form.question_id }}">
+
+  {# Where the ideal answer came from (see origin_of_answer() in golden_page.py). #}
+  <input type="hidden" name="draft" value="{{ form.draft }}">
+  <input type="hidden" name="answer_origin" value="{{ form.answer_origin }}">
+  <input type="hidden" name="drafted_answer" value="{{ form.drafted_answer }}">
+
+  {# Pressing Enter in a text box presses the first button of a form.
+     This unseen one makes sure that button is Save. #}
+  <button type="submit" class="unseen" tabindex="-1" aria-hidden="true" {{ lock }}>Save</button>
+
+  <div class="editor-fields">
+
+    <div class="field">
+      <div class="field-head">
+        <label for="question">Question</label>
+        {{ help_button("golden.question") }}
+      </div>
+      <textarea id="question" name="question" rows="2" {{ lock }}>{{ form.question }}</textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Where the answer lives</label>
+        {{ help_button("golden.sources") }}
+      </div>
+      {# workbench.js lists the ticked sections here. #}
+      <div id="ticked-sections" class="chips" data-empty="Tick the sections on the right."></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="ideal_answer">Your ideal answer</label>
+        {{ help_button("golden.ideal_answer") }}
+      </div>
+      <textarea id="ideal_answer" name="ideal_answer" rows="5" {{ lock }}>{{ form.ideal_answer }}</textarea>
+      {% if form.answer_origin != "human" %}
+        <p class="caption">A model drafted this answer. Check it against the source and put it in your own words.</p>
+      {% endif %}
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>Difficulty</label>
+        {{ help_button("golden.difficulty") }}
+      </div>
+      <div class="choices">
+        {% for difficulty in difficulties %}
+          <label class="choice">
+            <input type="radio" name="difficulty" value="{{ difficulty }}"
+                   {% if form.difficulty == difficulty %}checked{% endif %} {{ lock }}>
+            {{ difficulty | capitalize }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label>A good assistant should</label>
+        {{ help_button("golden.behaviour") }}
+      </div>
+      <div class="choices">
+        {% for value, label in behaviours.items() %}
+          <label class="choice">
+            <input type="radio" name="behaviour" value="{{ value }}"
+                   {% if form.behaviour == value %}checked{% endif %} {{ lock }}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <details class="more">
+      <summary>More</summary>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="evidence">Supporting sentence</label>
+          {{ help_button("golden.evidence") }}
+        </div>
+        <textarea id="evidence" name="evidence" rows="2" {{ lock }}>{{ form.evidence }}</textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="tags">Tags</label>
+          {{ help_button("golden.tags") }}
+        </div>
+        <input type="text" id="tags" name="tags" value="{{ form.tags }}" {{ lock }}>
+      </div>
+    </details>
+
+    <div class="buttons">
+      <button type="submit" class="primary" {{ lock }}>Save</button>
+
+      {% if form.question_id != new and not project.locked %}
+        <details class="delete">
+          <summary>Delete</summary>
+          <button type="submit" formaction="/golden/delete">Delete {{ form.question_id }}</button>
+        </details>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <div class="reader">
+    {# All documents are on the page; workbench.js shows the one chosen here. #}
+    <select id="document-picker" data-shows="documents" aria-label="Document">
+      {% for document in reader_documents %}
+        <option value="{{ document.doc_id }}">{{ document.title }} · {{ document.doc_id }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="reader-pages">
+      {% for document in reader_documents %}
+        <article class="document" data-group="documents" data-name="{{ document.doc_id }}" hidden>
+          {% for section in document.sections %}
+            <section class="passage">
+              <label class="passage-head">
+                <input type="checkbox" name="sources" value="{{ section.ref }}"
+                       data-doc="{{ document.doc_id }}" data-label="{{ section.chip_label }}"
+                       {% if section.ref in form.sources %}checked{% endif %} {{ lock }}>
+                {{ section.label }}
+              </label>
+              <div class="passage-body">{{ section.html | safe }}</div>
+            </section>
+          {% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+</form>
+
+
+{# ─── The set as a whole ──────────────────────────────────────────────── #}
+
+<details class="panel">
+  <summary>Checks ({{ number_to_fix }} to fix) {{ help_button("golden.checks") }}</summary>
+  {% if issues %}
+    <table>
+      <tr><th>Question</th><th></th><th>What</th></tr>
+      {% for issue in issues %}
+        <tr>
+          <td>{{ issue.question_id or "whole set" }}</td>
+          <td>
+            {% if issue.level == "fix" %}
+              <span class="badge bad">To fix</span>
+            {% else %}
+              <span class="badge warn">Worth a look</span>
+            {% endif %}
+          </td>
+          <td>{{ issue.message }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="caption">Nothing to fix.</p>
+  {% endif %}
+</details>
+
+<details class="panel">
+  <summary>Coverage {{ help_button("golden.coverage") }}</summary>
+  <table>
+    <tr><th>Document</th><th>Category</th><th>Questions</th><th>Sections used</th></tr>
+    {% for row in coverage_rows %}
+      <tr>
+        <td>{{ row.document }}</td>
+        <td>{{ row.category }}</td>
+        <td>{{ row.questions }}</td>
+        <td>{{ row.sections_used }} of {{ row.sections }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</details>
+
+<details class="panel">
+  <summary>All questions</summary>
+  <table>
+    <tr>
+      <th>Id</th><th>Question</th><th>Difficulty</th>
+      <th>Kind {{ help_button("golden.kind") }}</th>
+      <th>Documents</th>
+      <th>Word overlap {{ help_button("golden.word_overlap") }}</th>
+      <th>Table {{ help_button("golden.source_has_table") }}</th>
+      <th>Answer written</th>
+    </tr>
+    {% for row in question_rows %}
+      <tr>
+        <td><a href="/golden?project={{ project.key }}&question={{ row.id }}">{{ row.id }}</a></td>
+        <td>{{ row.question }}</td>
+        <td>{{ row.difficulty }}</td>
+        <td>{{ row.kind }}</td>
+        <td>{{ row.documents }}</td>
+        <td>{{ row.word_overlap if row.word_overlap is not none else "" }}</td>
+        <td>{{ row.table }}</td>
+        <td>{{ row.answer_written }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</details>
+
+{% endblock %}

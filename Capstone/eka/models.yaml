@@ -1,0 +1,28 @@
+# models.yaml — the chat models the Question helper may send documents to.
+#
+# A model is offered on screen only when its API key is in the .env file.
+#
+#   name        the model's name, spelled the way its provider spells it
+#   key         the name of the .env entry that holds the API key
+#   price_in    US dollars per one million tokens sent
+#   price_out   US dollars per one million tokens received
+#               (leave both prices out for a model that is already in the
+#                price table in src/pipeline/cost.py)
+#   base_url    only for a provider other than OpenAI that accepts requests in
+#               OpenAI's format: the address of its API
+
+models:
+  - name: gpt-4o-mini
+    key: OPENAI_API_KEY
+
+  - name: gpt-4o
+    key: OPENAI_API_KEY
+
+  # An example of a model from another provider. Fill in all five lines,
+  # add the key to .env, and take away the "#" marks.
+  #
+  # - name: the-model-name
+  #   key: OTHER_PROVIDER_API_KEY
+  #   price_in: 0.00
+  #   price_out: 0.00
+  #   base_url: https://the-provider-address/v1

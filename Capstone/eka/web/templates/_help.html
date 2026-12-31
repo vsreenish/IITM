@@ -1,0 +1,16 @@
+{# _help.html — the "?" beside a label.
+
+   Rest the pointer on it: one line appears (the title attribute).
+   Click it: the full card opens (the popover attribute; the browser does this itself, no script).
+
+   Use it in a page like this:   {{ help_button("golden.question") }}
+   The text comes from docs/help/*.md. #}
+
+{% macro help_button(key) %}
+  {% set entry = help[key] %}
+  <button type="button" class="help-button" popovertarget="help-{{ key }}" title="{{ entry.short }}">?</button>
+  <div popover id="help-{{ key }}" class="help-card">
+    <h3>{{ entry.title }}</h3>
+    {{ entry.html | safe }}
+  </div>
+{% endmacro %}
